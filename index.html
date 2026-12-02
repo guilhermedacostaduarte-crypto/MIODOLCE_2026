@@ -725,6 +725,7 @@
             <button class="filtro-btn" data-tipo="Velas">Velas Aromatizadas</button>
             <button class="filtro-btn" data-tipo="Natalino">Natalino</button>
             <button class="filtro-btn" data-tipo="Escalda-pés">Escalda-pés</button>
+            <button class="filtro-btn" data-tipo="Kits">Kits</button>
         </div>
     </div>
 </section>
@@ -764,6 +765,20 @@
     // CADASTRE SEUS PRODUTOS E AS IMAGENS DA SUA PASTA AQUI
     // =========================================================================
     const produtos = [
+        {
+            nome: "Kit Lavanda Mio Dolce",
+            composicao: "",
+            itens: "1 Escalda pés 175g + 1 vela potinho de barro | 1 saquinho aromatizador de armários e ambientes | sal grosso e lavanda",
+            essencias: "",
+            preco: 95.00,
+            imagens: [
+                "imagens/Kit Lavanda-01.jpg.jpeg",
+                "imagens/Kit Lavanda-02.jpg.jpeg",
+                "imagens/Kit Lavanda-03.jpg.jpeg",
+                "imagens/Kit Lavanda-04.jpg.jpeg"
+            ],
+            tipo: "Kits"
+        },
         {
             nome: "Vela Artesanal Mio Dolce 190g | Margarida",
             composicao: "Cera de coco",
@@ -957,15 +972,38 @@
 
         grid.innerHTML = '';
         filtrados.forEach(function(p, idx) {
-            var msgWhatsapp = 'Olá! Me encantei pelo produto: *' + p.nome + '*. Gostaria de escolher a essência e fazer meu pedido!';
+            var isKit = Boolean(p.itens) || p.tipo === 'Kits';
+
+            var msgWhatsapp = isKit
+                ? 'Olá! Me encantei pelo produto: *' + p.nome + '*. Gostaria de fazer meu pedido!'
+                : 'Olá! Me encantei pelo produto: *' + p.nome + '*. Gostaria de escolher a essência e fazer meu pedido!';
             var linkWhats = waLink(msgWhatsapp);
-            
+            var textoBotao = isKit ? 'Pedir no WhatsApp' : 'Escolher aroma no WhatsApp';
+
+            var blocoComposicao = p.composicao
+                ? '<span class="card-composicao">' + p.composicao + '</span>'
+                : '';
+
+            var tituloOpcoes = '';
+            var listaOpcoes = '';
+            if (p.itens) {
+                tituloOpcoes = 'O que acompanha:';
+                listaOpcoes = p.itens;
+            } else if (p.aromas) {
+                tituloOpcoes = 'Opções de Aromas:';
+                listaOpcoes = p.aromas;
+            } else if (p.essencias) {
+                tituloOpcoes = 'Opções de Essências:';
+                listaOpcoes = p.essencias;
+            }
+
+            var blocoOpcoes = listaOpcoes
+                ? '<div class="card-essencias"><strong>' + tituloOpcoes + '</strong>' + listaOpcoes + '</div>'
+                : '';
+
             var blocoPreco = p.preco
                 ? '<div class="card-preco">R$ ' + Number(p.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '</div>'
                 : '';
-
-            var tituloOpcoes = p.aromas ? 'Opções de Aromas:' : 'Opções de Essências:';
-            var listaOpcoes = p.essencias || p.aromas || '';
 
             var card = document.createElement('article');
             card.className = 'card';
@@ -973,15 +1011,12 @@
                 criarCarousel('c-' + idx, p.imagens, p.nome) +
                 '<div class="card-body">' +
                     '<h2 class="card-titulo">' + p.nome + '</h2>' +
-                    '<span class="card-composicao">' + p.composicao + '</span>' +
-                    '<div class="card-essencias">' +
-                        '<strong>' + tituloOpcoes + '</strong>' +
-                        listaOpcoes +
-                    '</div>' +
+                    blocoComposicao +
+                    blocoOpcoes +
                     blocoPreco +
                     '<a href="' + linkWhats + '" class="btn-pedir" target="_blank">' +
                         '<i class="fab fa-whatsapp"></i>' +
-                        '<span>Escolher aroma no WhatsApp</span>' +
+                        '<span>' + textoBotao + '</span>' +
                     '</a>' +
                 '</div>';
 
